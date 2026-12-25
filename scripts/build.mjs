@@ -197,10 +197,13 @@ const checkOnly = process.argv.includes('--check')
 const { output, assetCount } = build()
 
 if (checkOnly) {
-  writeFileSync(OUT + '.tmp', output)
-  execFileSync(process.execPath, ['--check', OUT + '.tmp'], { stdio: 'inherit' })
+  /* Node 的 --check 按扩展名判断模块格式：.tmp 会被当成未知扩展名直接报错，
+     所以检查副本用 .mjs（与产物同样按 ESM 解析），检查后清空。 */
+  const checkPath = OUT + '.check.mjs'
+  writeFileSync(checkPath, output)
+  execFileSync(process.execPath, ['--check', checkPath], { stdio: 'inherit' })
   console.log(`✓ 语法检查通过（${assetCount} 个素材，${Math.round(output.length / 1024)} KB）`)
-  writeFileSync(OUT + '.tmp', '')
+  writeFileSync(checkPath, '')
 } else {
   writeFileSync(OUT, output)
   execFileSync(process.execPath, ['--check', OUT], { stdio: 'inherit' })

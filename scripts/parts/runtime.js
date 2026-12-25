@@ -15,7 +15,7 @@
 		const SECTION_ID = "luoxiaohei";
 		const SECTION_ORDER = 60;
 		const SECTION_LABEL = "小黑森林";
-		const VERSION = "0.2.1";
+		const VERSION = "0.3.0";
 
 		const THEMES = ["system", "light", "dark"];
 		const BACKGROUNDS = ["forest", "plain", "custom"];
@@ -30,7 +30,8 @@
 			cursor: "lxh",          // default | lxh
 			sendButton: true,       // 发送键 GIF 覆盖层
 			toolIcons: true,        // 工具 / 权限图标替换
-			hero: true              // 首屏小黑 + 标题文案
+			hero: true,             // 首屏小黑 + 标题文案
+			agentIcon: true         // 智能体图标（Agent 预设 + 品牌标识）换成三人组 GIF
 		};
 
 		/* ══════════════════════════════════════════════════════════════
@@ -57,6 +58,7 @@
 			next.sendButton = next.sendButton !== false;
 			next.toolIcons = next.toolIcons !== false;
 			next.hero = next.hero !== false;
+			next.agentIcon = next.agentIcon !== false;
 			return next;
 		}
 
@@ -174,6 +176,9 @@
 			/* ── 发送键皮肤：send-click.gif 覆盖层 ── */
 			const SEND_BTN_SELECTORS = [
 				'button[aria-label="发送消息"]',
+				'button[aria-label="Send message"]',
+				'button[aria-label="Send"]',
+				'button[aria-label*="发送"]',
 				'button[aria-label*="send"]',
 				'button[aria-label*="Send"]'
 			];
@@ -313,9 +318,16 @@
 			const TOOL_ICONS = [
 				{ keys: ["上下文注入", "context injection", "context-injection", "skill catalog", "skill-catalog"], a: "tool-ctx.gif", s: "tool-ctx.png", ms: 2100 },
 				{ keys: ["think", "思考", "推理", "reasoning"], a: "tool-think.gif", s: "tool-think.png", ms: 1800 },
-				{ keys: ["read", "读取", "读取图片", "查看", "read image", "read file"], a: "tool-read.gif", s: "tool-read.png", ms: 3000 },
+				/* 看手机炸毛：读取 / 看图（原 tool-read.gif，DSH 0.3.0 里仍叫这个名字） */
+				{ keys: ["read", "读取", "读取图片", "查看", "查看图片", "看图片", "看手机", "read image", "view image", "read file"], a: "tool-read.gif", s: "tool-read.png", ms: 3000 },
+				/* 新增：鹿野 Q 版拍照 → 截图类工具行 */
+				{ keys: ["截图", "截屏", "屏幕截图", "抓屏", "screenshot", "take screenshot", "take a screenshot"], a: "sticker-paizhao.png", s: "sticker-paizhao.png", ms: 900 },
+				/* 新增：用力拍桌子 → 终端 / 命令执行类工具行 */
+				{ keys: ["bash", "pwsh", "powershell", "终端", "运行命令", "执行命令", "命令行", "shell", "terminal", "run command", "exec command", "exec_command", "run_command"], a: "sticker-paizhuozi.gif", s: "sticker-paizhuozi.png", ms: 1400 },
 				{ keys: ["write", "edit", "写入", "编辑", "修改", "创建", "write file", "edit file"], a: "tool-write.gif", s: "tool-write.png", ms: 900 },
-				{ keys: ["search", "grep", "glob", "搜索", "查找", "检索", "web search"], a: "tool-search.gif", s: "tool-search.png", ms: 2200 }
+				{ keys: ["search", "grep", "glob", "搜索", "查找", "检索", "web search"], a: "tool-search.gif", s: "tool-search.png", ms: 2200 },
+				/* 新增：打开扇子（妥）→ 交付 / 已编辑文件 / 完成卡片 */
+				{ keys: ["已编辑", "交付", "已交付", "交付文件", "交付物", "deliverable", "delivered", "presented", "present files", "edited files"], a: "sticker-fan-tuo.gif", s: "sticker-fan-tuo.png", ms: 1600 }
 			];
 			const DEFAULT_TOOL_ICON = { keys: [], a: "thumb-zoom.png", s: "thumb.png", ms: 900 };
 			const toolRegistry = [];
@@ -341,7 +353,10 @@
 				const rows = document.querySelectorAll("[data-disclosure-row]");
 				for (let r = 0; r < rows.length; r++) {
 					const row = rows[r];
-					const leading = row.querySelector('span[class*="_leading_"]');
+					/* DSH 0.3.0 的 CSS Modules 类名改成「hash_local」（如 DONvYq_leading），
+					   不再有首尾下划线；同时折叠行把 leading 换成了 <button>（悬停箭头），
+					   所以不能再写死 span[class*="_leading_"]。 */
+					const leading = row.querySelector('[class*="_leading"]');
 					if (!leading) continue;
 					const existing = leading.querySelector("img[data-skin-tool-img]");
 					/* 取首个「非 chevron」的 svg：展开箭头不能动，否则交互提示就没了 */
@@ -349,7 +364,8 @@
 					let svg = null;
 					for (let s = 0; s < svgs.length; s++) {
 						const cls = svgs[s].getAttribute("class") || "";
-						if (cls.indexOf("chevron") < 0) { svg = svgs[s]; break; }
+						const iconId = svgs[s].getAttribute("data-icon") || "";
+						if (cls.indexOf("chevron") < 0 && iconId.indexOf("chevron") < 0) { svg = svgs[s]; break; }
 					}
 					if (!svg) continue;
 					if (existing) {
@@ -357,7 +373,7 @@
 						if (svg.style.display !== "none") svg.style.display = "none";
 						continue;
 					}
-					const titleEl = row.querySelector('[class*="_title_"]');
+					const titleEl = row.querySelector('[class*="_title"]');
 					const summaryEl = row.querySelector('[class*="_summary"]');
 					const label = ((titleEl ? titleEl.textContent : "") || (summaryEl ? summaryEl.textContent : "") || row.textContent || "").trim();
 					const cfg = matchTool(label) || DEFAULT_TOOL_ICON;
@@ -387,17 +403,25 @@
 				}
 			}
 
-			/* ── 权限图标：菜单项 + 外部选中按钮 ── */
+			/* ── 权限图标：菜单项 + 外部选中按钮 ──
+			 * DSH 0.3.0 的界面文案是中文（仅可查看 / 工作区内修改 / 完全权限），
+			 * 旧版只认英文 Read Only / Workspace Write / Full access，中文界面下
+			 * 触发按钮永远配不上。这里中英（及常见写法）一起认，匹配的是
+			 * aria-label 或文本；菜单图标类名也从 _itemIcon_ 改成通用的 _itemIcon。 */
 			const PERM_ICONS = [
-				["read", "perm-1.gif"],
-				["workspace write", "perm-2.gif"],
-				["full", "perm-3.gif"]
+				{ keys: ["read only", "read-only", "readonly", "仅可查看", "只读", "只可查看"], gif: "perm-1.gif" },
+				{ keys: ["workspace write", "workspace-write", "workspacewrite", "工作区内修改", "工作区可写", "工作区写入", "工作区修改"], gif: "perm-2.gif" },
+				{ keys: ["full access", "full-access", "fullaccess", "danger-full-access", "完全权限", "完全访问", "全部权限"], gif: "perm-3.gif" }
 			];
+			const PERM_TRIGGER_RE = /(Read Only|Workspace Write|Full access|仅可查看|只读|工作区内修改|工作区可写|完全权限|完全访问)/i;
 			const permRegistry = [];
 			function matchPerm(name) {
 				const n = (name || "").toLowerCase();
 				for (let p = 0; p < PERM_ICONS.length; p++) {
-					if (n.indexOf(PERM_ICONS[p][0]) >= 0) return PERM_ICONS[p];
+					const keys = PERM_ICONS[p].keys;
+					for (let k = 0; k < keys.length; k++) {
+						if (n.indexOf(keys[k]) >= 0) return PERM_ICONS[p];
+					}
 				}
 				return null;
 			}
@@ -405,7 +429,7 @@
 				const img = document.createElement("img");
 				img.alt = "";
 				img.setAttribute("aria-hidden", "true");
-				img.src = ASSETS[cfg[1]] || "";
+				img.src = ASSETS[cfg.gif] || "";
 				img.style.cssText = "width:18px;height:18px;object-fit:contain;vertical-align:-4px;display:inline-block;";
 				return img;
 			}
@@ -416,7 +440,7 @@
 					if (it.dataset.skinPerm) continue;
 					const cfg = matchPerm(it.textContent || "");
 					if (!cfg) continue;
-					const iconWrap = it.querySelector('span[class*="_itemIcon_"]');
+					const iconWrap = it.querySelector('span[class*="_itemIcon"]');
 					const svg = iconWrap && iconWrap.querySelector("svg");
 					if (!svg) continue;
 					it.dataset.skinPerm = "1";
@@ -429,26 +453,72 @@
 			function scanPermTrigger() {
 				const trigs = Array.prototype.slice.call(document.querySelectorAll("button")).filter(function (bt) {
 					if (bt.getAttribute("role") === "menuitem") return false;
-					return /Read Only|Workspace Write|Full access/.test(bt.textContent || "");
+					/* 新结构里触发按钮带 span[class*="triggerIcon"]；优先只认它，避免误伤别的按钮 */
+					if (!bt.querySelector('span[class*="triggerIcon"]')) return false;
+					return PERM_TRIGGER_RE.test((bt.getAttribute("aria-label") || "") + " " + (bt.textContent || ""));
 				});
 				for (let i = 0; i < trigs.length; i++) {
 					const bt = trigs[i];
-					const cfg = matchPerm(bt.textContent || "");
+					const cfg = matchPerm((bt.getAttribute("aria-label") || "") + " " + (bt.textContent || ""));
 					if (!cfg) continue;
-					const iconWrap = bt.querySelector('span[class*="triggerIcon"]') || bt.querySelector('span[class*="_itemIcon_"]') || bt;
+					const iconWrap = bt.querySelector('span[class*="triggerIcon"]') || bt.querySelector('span[class*="_itemIcon"]') || bt;
 					const img = iconWrap.querySelector("img[data-skin-perm-trigger]");
 					if (img) {
-						if (img.dataset.perm !== cfg[1]) { img.dataset.perm = cfg[1]; img.src = ASSETS[cfg[1]] || ""; }
+						if (img.dataset.perm !== cfg.gif) { img.dataset.perm = cfg.gif; img.src = ASSETS[cfg.gif] || ""; }
 						continue;
 					}
 					const svg = iconWrap.querySelector("svg");
 					if (!svg) continue;
 					const next = makePermImg(cfg);
 					next.dataset.skinPermTrigger = "1";
-					next.dataset.perm = cfg[1];
+					next.dataset.perm = cfg.gif;
 					svg.style.display = "none";
 					svg.insertAdjacentElement("afterend", next);
 					permRegistry.push({ img: next, svg: svg });
+				}
+			}
+
+			/* ── 智能体图标：Agent 预设图标 + 品牌标识 → 用户给的三人组 GIF ──
+			 * DSH 0.3.0 的 Agent 预设图标出现在三处：会话标题栏的预设标签
+			 * （conversation.session.header.actions）、首屏预设选择器
+			 * （conversation.hero.agentPreset）、输入框左侧预设选择器
+			 * （conversation.input.left）。三处都通过 data-slot 稳定锚定，
+			 * 只换其中的「非箭头」svg；侧栏品牌标识与首屏鱼形 logo 一起换成
+			 * 同一张 GIF，让整个智能体的识别图标统一。 */
+			const AGENT_ICON_SRC = ASSETS["agent-icon.gif"] || "";
+			const agentIconRegistry = [];
+			function decorateAgentIcon(svg, height) {
+				if (!svg || svg.dataset.skinAgentIcon) return;
+				if (!AGENT_ICON_SRC) return;
+				const iconId = (svg.getAttribute("data-icon") || "").toLowerCase();
+				const cls = (svg.getAttribute("class") || "").toLowerCase();
+				if (iconId.indexOf("chevron") >= 0 || iconId.indexOf("warning") >= 0 || iconId.indexOf("close") >= 0) return;
+				if (cls.indexOf("chevron") >= 0) return;
+				if (svg.parentElement && svg.parentElement.querySelector("img[data-skin-agent-img]")) return;
+				svg.dataset.skinAgentIcon = "1";
+				svg.style.display = "none";
+				const img = document.createElement("img");
+				img.dataset.skinAgentImg = "1";
+				img.className = "dsh-lxh-agent-icon";
+				img.alt = "";
+				img.setAttribute("aria-hidden", "true");
+				img.src = AGENT_ICON_SRC;
+				img.style.cssText = "display:inline-block;height:" + height + "px;width:auto;max-width:" + Math.round(height * 2.4) + "px;object-fit:contain;vertical-align:middle;border-radius:4px;flex:none;";
+				svg.insertAdjacentElement("afterend", img);
+				agentIconRegistry.push({ svg: svg, img: img });
+			}
+			function scanAgentIcons() {
+				/* 1) 侧栏品牌标识（鲸鱼 → 三人组） */
+				const sideMarks = document.querySelectorAll('span[class*="_brandMark"] svg');
+				for (let i = 0; i < sideMarks.length; i++) decorateAgentIcon(sideMarks[i], 24);
+				/* 2) 首屏标题左侧的品牌图标 */
+				const heroMarks = document.querySelectorAll('span[class*="_fishHitbox"] svg');
+				for (let i = 0; i < heroMarks.length; i++) decorateAgentIcon(heroMarks[i], 32);
+				/* 3) Agent 预设图标（三处预设槽位） */
+				const slots = document.querySelectorAll('[data-slot="conversation.session.header.actions"], [data-slot="conversation.hero.agentPreset"], [data-slot="conversation.input.left"]');
+				for (let s = 0; s < slots.length; s++) {
+					const svgs = slots[s].querySelectorAll("svg");
+					for (let i = 0; i < svgs.length; i++) decorateAgentIcon(svgs[i], 18);
 				}
 			}
 
@@ -501,6 +571,23 @@
 				scanFns.push(scanToolRows);
 				scanFns.push(scanPermMenu);
 				scanFns.push(scanPermTrigger);
+			}
+			if (settings.agentIcon) {
+				scanAgentIcons();
+				push(function () {
+					for (let i = 0; i < agentIconRegistry.length; i++) {
+						const entry = agentIconRegistry[i];
+						try { entry.img.remove(); } catch (e) { /* 忽略 */ }
+						try {
+							if (entry.svg) {
+								entry.svg.style.display = "";
+								delete entry.svg.dataset.skinAgentIcon;
+							}
+						} catch (e) { /* 忽略 */ }
+					}
+					agentIconRegistry.length = 0;
+				});
+				scanFns.push(scanAgentIcons);
 			}
 			if (scanFns.length) {
 				let scanQueued = false;
@@ -854,6 +941,13 @@
 						}, h(Switch, {
 							checked: settings.hero,
 							onChange: function (value) { store.patch({ hero: value }); }
+						})),
+						h(Row, {
+							title: "智能体图标",
+							desc: "把首屏、会话标题与输入框的 Agent 预设图标，以及侧栏品牌标识换成三人组 GIF"
+						}, h(Switch, {
+							checked: settings.agentIcon,
+							onChange: function (value) { store.patch({ agentIcon: value }); }
 						}))
 					),
 

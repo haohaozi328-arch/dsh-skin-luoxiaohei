@@ -524,10 +524,10 @@ html body[data-dsh-luoxiaohei][data-ds-dark-theme] [role="dialog"] {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 6px 18px rgba(0, 0, 0, 0.14);
 }
 /* AI 回答正文：markdown 正文块本身加玻璃框。
-   旧写法 [class*="gshEtW_body"] > [class*="_markdown_"] 依赖 AssistantMarkdown 的构建 hash，
+   旧写法 [class*="gshEtW_body"] > [class*="_markdown"] 依赖 AssistantMarkdown 的构建 hash，
    换版本即失配（该 hash 现已变为 kshsua_body）；改为直接命中 markdown 块，并用
    :not(:where([data-disclosure-row] *)) 排除工具/Think 块内部的 markdown。 */
-[class*="_markdown_"]:not(:where([data-disclosure-row] *)) {
+[class*="_markdown"]:not(:where([data-disclosure-row] *)) {
   width: fit-content;
   max-width: 100%;
   background-color: rgba(250, 246, 236, 0.5);
@@ -544,7 +544,7 @@ body[data-ds-dark-theme] [class*="_userStack"] > [class*="_bubble"] {
   border-color: rgba(168, 225, 12, 0.38);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 8px 22px rgba(0, 0, 0, 0.35);
 }
-html body[data-dsh-luoxiaohei][data-ds-dark-theme] [class*="_markdown_"]:not(:where([data-disclosure-row] *)) {
+html body[data-dsh-luoxiaohei][data-ds-dark-theme] [class*="_markdown"]:not(:where([data-disclosure-row] *)) {
   background-color: rgba(17, 33, 25, 0.52);
   background-image: linear-gradient(115deg, rgba(46,125,91,0.26), rgba(168,225,12,0.13), rgba(216,180,106,0.13), rgba(10,20,15,0.46), rgba(46,125,91,0.26));
   border-color: rgba(168, 225, 12, 0.38);
@@ -590,14 +590,14 @@ html body[data-dsh-luoxiaohei][data-ds-dark-theme] [class*="_card"]:has(> [class
    压在皮肤给的 #14241B 深墨绿底上几乎读不出来（Git 统计那种整段代码块最明显）。
    这里按底色把 pre / code 的文字提亮；语法高亮若走 --shiki-token-* 变量，
    上面那组 token 色同样是深底可读的。 */
-html body[data-dsh-luoxiaohei] [class*="_markdown_"] pre,
-html body[data-dsh-luoxiaohei] [class*="_markdown_"] pre code {
+html body[data-dsh-luoxiaohei] [class*="_markdown"] pre,
+html body[data-dsh-luoxiaohei] [class*="_markdown"] pre code {
   color: #DCE8D4;
 }
 
 /* ═══ 变色玻璃：行内代码标签（snake.html 这类小徽章，浅透流动，替代原先的深墨绿块） ═══ */
 /* 锚点用 markdown 内容容器子串匹配，不依赖 CSS Modules hash；只命中行内 code，不动代码块 */
-[class*="_markdown_"] code:not(pre code) {
+[class*="_markdown"] code:not(pre code) {
   background-color: transparent;
   background-image: linear-gradient(100deg,
     rgba(219, 249, 157, 0.22),
@@ -617,7 +617,7 @@ html body[data-dsh-luoxiaohei] [class*="_markdown_"] pre code {
   0%   { background-position: 0% 50%; }
   100% { background-position: 100% 50%; }
 }
-body[data-ds-dark-theme] [class*="_markdown_"] code:not(pre code) {
+body[data-ds-dark-theme] [class*="_markdown"] code:not(pre code) {
   background-image: linear-gradient(100deg,
     rgba(134, 239, 172, 0.16),
     rgba(212, 162, 78, 0.14),
