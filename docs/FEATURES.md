@@ -4,7 +4,7 @@
 
 参考模板：`Small-tailqwq/dsh-deep-whale`（maid-atelier，CC BY-NC-SA，功能设计参考）+ `fengguang10086/dsh-skin-dark-gold`（token 覆盖范式）。代码为原创实现。
 
-## 0.3.0 现状（DSH 0.3.0-rc.5）· 表情包与智能体图标
+## 0.3.1 现状（DSH 0.3.0-rc.5）· 工具表情包
 
 - **表情包（图标替换）锚点**：`data-disclosure-row` → `[class*="_leading"]`（button/span 通用）→ 首个非 chevron 的 `svg`（跳过 `data-icon` 含 chevron 的展开箭头）→ `img[data-skin-tool-img]`。工具标题取 `[class*="_title"]`，静态帧 + hover 播放一次。
 - **表情映射（`scripts/parts/runtime.js` 的 `TOOL_ICONS`）**：
@@ -17,9 +17,9 @@
   - **Bash / PowerShell / 终端 / 运行命令 → `sticker-paizhuozi.gif`（用力拍桌子）**
   - **交付文件 / 已编辑文件 / deliverable → `sticker-fan-tuo.gif`（打开扇子·妥）**
   - 兜底 → `thumb-zoom.png` / `thumb.png`（小黑拇指）
-- **权限表情**：`button` 内 `span[class*="triggerIcon"]` 与 `[role="menuitem"]` 内 `span[class*="_itemIcon"]`；中英文权限名（仅可查看 / 只读 / Read Only；工作区内修改 / 工作区可写 / Workspace Write；完全权限 / Full access）均识别；`perm-1/2/3.gif`。
-- **智能体图标（`agentIcon`，默认开）**：`assets/agent-icon.gif`（用户提供的三人组 GIF 原文件）。目标：`span[class*="_brandMark"] svg`（侧栏品牌）、`span[class*="_fishHitbox"] svg`（首屏鱼）、`[data-slot="conversation.session.header.actions"] svg`、`[data-slot="conversation.hero.agentPreset"] svg`、`[data-slot="conversation.input.left"] svg`；仅换非 chevron / 非 warning 的图标，`svg[data-skin-agent-icon]` 隐藏并在其后插 `img[data-skin-agent-img]`，清理时移除 img、恢复 svg 显示。
-- **构建**：`node scripts/build.mjs`（Node 来自 `D:\dsh\resources\runtime\primary-runtime\dependencies\node\bin\node.exe`）；素材 28 个，产物 `lib/client.js`。
+- **权限图标**：不替换，保持 DSH 默认（0.3.1 已移除权限表情和 `perm-1/2/3` 素材）。
+- **品牌标识与智能体预设图标**：不替换，保持 DSH 默认（0.3.1 已移除三人组 GIF 与 `agentIcon` 设置项）。
+- **构建**：`node scripts/build.mjs`（Node 来自 `D:\dsh\resources\runtime\primary-runtime\dependencies\node\bin\node.exe`）；素材 21 个，产物 `lib/client.js`。
 
 ## 项目结构
 
